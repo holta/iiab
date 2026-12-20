@@ -177,6 +177,10 @@
     state: latest
     virtualenv: "{{ calibreweb_venv_path }}"    # /usr/local/calibre-web-py3/.venv
     extra_args: "--no-cache-dir --prefer-binary -c {{ calibreweb_src_path }}/requirements.txt"
+  # A failed upgrade (e.g. PyPI unreachable, or no wheel for this CPU) shows in red and the
+  # install goes on with the library already in the venv: otherwise the role would stop
+  # here, leaving the calibre-web service (stopped above) down.
+  ignore_errors: True
   when: calibreweb_lb_wrapper.stat.exists and calibreweb_venv_lb.stat.exists
 
 # A link fails in red when lb or yt-dlp is missing from the venv, and the install goes on,
