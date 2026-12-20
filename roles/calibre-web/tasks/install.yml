@@ -163,13 +163,21 @@
     path: /usr/local/bin/lb-wrapper
     state: absent
 
+# Upgrade library only where requirements.txt put it in the venv, as iiab-update does: on
+# Python versions that requirements.txt leaves library out for, 'pip install -U library'
+# would install an older library (Python 3.11) or fail with no matching release (3.10).
+- name: Does {{ calibreweb_venv_path }} have lb (library)?
+  stat:
+    path: "{{ calibreweb_venv_path }}/bin/lb"
+  register: calibreweb_venv_lb
+
 - name: Upgrade library in {{ calibreweb_venv_path }} within requirements.txt (pip -r keeps any version that meets it)
   pip:
     name: library
     state: latest
     virtualenv: "{{ calibreweb_venv_path }}"    # /usr/local/calibre-web-py3/.venv
     extra_args: "--no-cache-dir --prefer-binary -c {{ calibreweb_src_path }}/requirements.txt"
-  when: calibreweb_lb_wrapper.stat.exists
+  when: calibreweb_lb_wrapper.stat.exists and calibreweb_venv_lb.stat.exists
 
 # A link fails in red when lb or yt-dlp is missing from the venv, and the install goes on,
 # so Calibre-Web keeps serving its books.
